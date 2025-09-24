@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Tanulás Négy Alapvető Elmélete</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is a single-page layout with a sticky top navigation for easy access to the four main sections, each dedicated to one learning theory (Behaviorism, Cognitivism, Constructivism, Connectivism). This thematic structure allows users to explore the theories in any order. Each section provides a theoretical overview and practical applications in primary education. The page concludes with an interactive radar chart for direct comparison, synthesizing the information. This structure was chosen for its clarity, intuitive navigation, and ability to facilitate both deep-dives into individual theories and high-level comparisons, enhancing user understanding. -->
+    <!-- Visualization & Content Choices: 
+        - Overall: Thematic sections with text and interactive elements. Goal: Inform and engage. Method: HTML/CSS/JS. Justification: Clear separation of complex topics.
+        - Behaviorism: An interactive button diagram (HTML/CSS/JS) shows the Stimulus-Response-Reinforcement cycle. Goal: Demonstrate a core process. Method: JS DOM manipulation. Justification: Visually represents the cause-and-effect nature of the theory.
+        - Cognitivism: A simple information processing flow diagram (HTML/CSS). Goal: Organize a sequence. Method: Styled divs. Justification: A classic, easy-to-understand representation of the "mind as computer" metaphor.
+        - Constructivism: An interactive "knowledge building" block element. Goal: Illustrate a concept. Method: JS click events. Justification: Metaphorically shows how knowledge is built upon prior experiences.
+        - Connectivism: A dynamic network chart (Chart.js). Goal: Show relationships. Method: Canvas-based chart. Justification: Effectively visualizes the network-based nature of learning in this theory.
+        - Comparison: An interactive radar chart (Chart.js) comparing all four theories across key dimensions. Goal: Compare. Method: Canvas-based chart with JS controls. Justification: Provides a powerful, data-driven summary and allows user-driven exploration. 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #FDFBF8;
+            color: #4A4A4A;
+        }
+        .nav-link {
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+        .active-link {
+            color: #C0843E !important;
+            border-bottom-color: #C0843E !important;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .content-card {
+            background-color: #FFFFFF;
+            border: 1px solid #F0E9E0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4">
+            <ul class="flex justify-center space-x-4 md:space-x-8 text-sm md:text-base">
+                <li><a href="#intro" class="nav-link font-semibold text-gray-600 hover:text-[#C0843E] border-b-2 border-transparent pb-1">Bevezető</a></li>
+                <li><a href="#behaviorism" class="nav-link font-semibold text-gray-600 hover:text-[#C0843E] border-b-2 border-transparent pb-1">Behaviorizmus</a></li>
+                <li><a href="#cognitivism" class="nav-link font-semibold text-gray-600 hover:text-[#C0843E] border-b-2 border-transparent pb-1">Kognitivizmus</a></li>
+                <li><a href="#constructivism" class="nav-link font-semibold text-gray-600 hover:text-[#C0843E] border-b-2 border-transparent pb-1">Konstruktivizmus</a></li>
+                <li><a href="#connectivism" class="nav-link font-semibold text-gray-600 hover:text-[#C0843E] border-b-2 border-transparent pb-1">Konnektivizmus</a></li>
+                <li><a href="#comparison" class="nav-link font-semibold text-gray-600 hover:text-[#C0843E] border-b-2 border-transparent pb-1">Összehasonlítás</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <section id="intro" class="text-center mb-20 scroll-mt-20">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#4A4A4A] mb-4">A Tanuláselméletek Világa</h1>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">
+                Ez az interaktív bemutató az oktatás hátterében álló négy meghatározó tanuláselméletet vizsgálja. Ismerje meg, hogyan formálják ezek az elméletek – a behaviorizmustól a konnektivizmusig – a modern pedagógiai gyakorlatot, különös tekintettel a kisiskolás korú gyermekek oktatására.
+            </p>
+        </section>
+
+        <div class="space-y-24">
+            
+            <section id="behaviorism" class="scroll-mt-20">
+                <div class="content-card rounded-xl p-8 md:p-12">
+                    <h2 class="text-3xl font-bold text-[#C0843E] mb-4">Behaviorizmus (Viselkedéslélektan)</h2>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Alapvetés: A megfigyelhető viselkedés</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">A behaviorizmus a tanulást egy külső inger (stimulus) és az arra adott, megfigyelhető válasz (reakció) közötti kapcsolatként írja le. Az elme belső folyamatait "fekete doboznak" tekinti, és a hangsúlyt a környezeti hatásokra, a megerősítésre (jutalmazás) és a büntetésre helyezi. A tanuló ebben a modellben alapvetően passzív befogadó, akinek viselkedését a külső környezet formálja.</p>
+                            <h3 class="text-xl font-semibold mb-2">Hatása az oktatásra</h3>
+                            <p class="text-gray-700 leading-relaxed">A kisiskolás oktatásban a behaviorista elvek ma is jelen vannak. Ilyenek a pontgyűjtő rendszerek, a piros pontok és a dicséretek, amelyek pozitív megerősítésként szolgálnak a kívánt viselkedés (pl. házi feladat elkészítése, jó felelet) elősegítésére. A tanár egyértelmű instrukciókat ad, a feladatokat kisebb, lépésekre bontott egységekre osztja, és azonnali visszajelzést ad a diákoknak.</p>
+                        </div>
+                        <div class="bg-[#FDFBF8] rounded-lg p-6 text-center border border-[#F0E9E0]">
+                            <h4 class="font-semibold text-lg mb-4">Interaktív Modell: Inger-Válasz-Megerősítés</h4>
+                            <p class="text-sm text-gray-600 mb-4">Kattintson a gombra a folyamat elindításához!</p>
+                            <div id="behaviorism-model" class="flex flex-col items-center space-y-3">
+                                <div id="stimulus" class="w-32 py-2 rounded-lg bg-blue-100 text-blue-800">1. Inger (Tanári kérdés)</div>
+                                <div class="text-2xl text-gray-400">↓</div>
+                                <div id="response" class="w-32 py-2 rounded-lg bg-gray-200 text-gray-500 opacity-50">2. Válasz</div>
+                                <div class="text-2xl text-gray-400">↓</div>
+                                <div id="reinforcement" class="w-32 py-2 rounded-lg bg-gray-200 text-gray-500 opacity-50">3. Megerősítés</div>
+                                <button id="start-behavior-flow" class="mt-4 px-6 py-2 bg-[#C0843E] text-white font-semibold rounded-lg hover:bg-[#A97337] transition-colors">Folyamat Indítása</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="cognitivism" class="scroll-mt-20">
+                 <div class="content-card rounded-xl p-8 md:p-12">
+                    <h2 class="text-3xl font-bold text-[#6A9C89] mb-4">Kognitivizmus</h2>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Alapvetés: Az elme mint számítógép</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">A kognitivizmus a behaviorizmus "fekete dobozába" tekint be. A tanulást aktív mentális folyamatként értelmezi, ahol az információt befogadjuk, feldolgozzuk, rendszerezzük, a meglévő tudásunkhoz kapcsoljuk és tároljuk a memóriában. A hangsúly a gondolkodáson, a problémamegoldáson, az emlékezeten és a megértésen van. A tanuló itt már aktív résztvevője a tudás megszerzésének.</p>
+                            <h3 class="text-xl font-semibold mb-2">Hatása az oktatásra</h3>
+                            <p class="text-gray-700 leading-relaxed">Ez az elmélet hozta be az oktatásba a gondolkodási stratégiák tanítását. A kisiskolásoknál ez megjelenik a szövegértési feladatoknál (pl. kulcsszavak keresése), a matematikai problémamegoldó lépések tanításánál, vagy a mnemotechnikák (emlékezést segítő módszerek) alkalmazásánál. A tananyag logikus felépítése és a vizuális segédeszközök (pl. gondolattérképek) használata szintén a kognitív elméleten alapul.</p>
+                        </div>
+                         <div class="bg-[#FDFBF8] rounded-lg p-6 text-center border border-[#F0E9E0]">
+                            <h4 class="font-semibold text-lg mb-4">Információfeldolgozási Modell</h4>
+                            <div class="flex flex-col items-center space-y-2 text-center text-sm">
+                                <div class="w-48 py-3 rounded-lg bg-green-100 text-green-800 font-medium">Bemenet (Input) <br><span class="font-normal text-xs">pl. Olvasott szöveg</span></div>
+                                <div class="text-2xl text-gray-400">↓</div>
+                                <div class="w-48 py-3 rounded-lg bg-green-200 text-green-900 font-medium">Feldolgozás <br><span class="font-normal text-xs">Gondolkodás, értelmezés</span></div>
+                                <div class="text-2xl text-gray-400">↓</div>
+                                <div class="w-48 py-3 rounded-lg bg-green-100 text-green-800 font-medium">Tárolás<br><span class="font-normal text-xs">Memória</span></div>
+                                <div class="text-2xl text-gray-400">↓</div>
+                                <div class="w-48 py-3 rounded-lg bg-green-200 text-green-900 font-medium">Kimenet (Output)<br><span class="font-normal text-xs">pl. Válasz egy kérdésre</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="constructivism" class="scroll-mt-20">
+                <div class="content-card rounded-xl p-8 md:p-12">
+                    <h2 class="text-3xl font-bold text-[#8A6B94] mb-4">Konstruktivizmus</h2>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Alapvetés: A tudás építése</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">A konstruktivizmus szerint a tanulás nem passzív befogadás, hanem egy aktív folyamat, amely során a tanulók saját maguk építik fel, konstruálják meg a tudást a korábbi tapasztalataikra és ismereteikre alapozva. A tanulás társas közegben, interakciók révén a leghatékonyabb. A valóságnak nincs egyetlen, objektív leképezése; mindenki a saját, egyedi mentális modelljét hozza létre.</p>
+                            <h3 class="text-xl font-semibold mb-2">Hatása az oktatásra</h3>
+                            <p class="text-gray-700 leading-relaxed">Ez az elmélet a modern, gyermekközpontú pedagógia alapja. Kisiskolás korban a projektalapú oktatás, a csoportmunka, a felfedező tanulás és a kísérletezés mind konstruktivista módszerek. A tanár szerepe megváltozik: nem a tudás egyedüli forrása, hanem facilitátor, aki segít a diákoknak a saját tudásuk felépítésében. A hibázás a tanulási folyamat természetes része, egy lehetőség a megértés finomítására.</p>
+                        </div>
+                        <div class="bg-[#FDFBF8] rounded-lg p-6 text-center border border-[#F0E9E0]">
+                            <h4 class="font-semibold text-lg mb-4">Interaktív Modell: Tudásépítés</h4>
+                            <p class="text-sm text-gray-600 mb-4">Kattintson az elemekre, hogy hozzáadja őket a tudásalaphoz!</p>
+                            <div class="flex justify-center items-end h-40 border-b-4 border-purple-300 pb-2">
+                                <div id="knowledge-base" class="flex items-end space-x-1"></div>
+                            </div>
+                             <div id="knowledge-blocks" class="flex justify-center space-x-2 mt-4">
+                                <div class="knowledge-block w-16 h-8 bg-purple-200 text-purple-800 text-xs flex items-center justify-center rounded cursor-pointer hover:bg-purple-300">Tapasztalat</div>
+                                <div class="knowledge-block w-16 h-8 bg-purple-200 text-purple-800 text-xs flex items-center justify-center rounded cursor-pointer hover:bg-purple-300">Kérdés</div>
+                                <div class="knowledge-block w-16 h-8 bg-purple-200 text-purple-800 text-xs flex items-center justify-center rounded cursor-pointer hover:bg-purple-300">Interakció</div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="connectivism" class="scroll-mt-20">
+                 <div class="content-card rounded-xl p-8 md:p-12">
+                    <h2 class="text-3xl font-bold text-[#D97706] mb-4">Konnektivizmus</h2>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Alapvetés: Tanulás a hálózatokban</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">A konnektivizmus a digitális kor tanuláselmélete. Azt állítja, hogy a tanulás a legkülönbözőbb információforrások (emberek, adatbázisok, weboldalak) hálózatba kapcsolásával történik. A tudás magánál az információnál fontosabb a képesség, hogy megtaláljuk, értékeljük és összekapcsoljuk a releváns információkat. A tanulás egy folyamatos, hálózatosodási tevékenység, ami az egyénen kívül is létezhet.</p>
+                            <h3 class="text-xl font-semibold mb-2">Hatása az oktatásra</h3>
+                            <p class="text-gray-700 leading-relaxed">Bár ez az elmélet inkább a felsőoktatásra és a felnőttkori tanulásra jellemző, elemei már a kisiskolás oktatásban is megjelennek. Amikor a gyerekek a tanár felügyeletével biztonságos forrásokat használnak az interneten egy projekthez, vagy digitális eszközökön keresztül működnek együtt, már a konnektivizmus elveit alkalmazzák. A hangsúly a digitális írástudás fejlesztésére és annak a képességnek a kialakítására helyeződik, hogy a gyerekek tudják, hol keressenek megbízható információt.</p>
+                        </div>
+                        <div class="bg-[#FDFBF8] rounded-lg p-6 border border-[#F0E9E0]">
+                            <h4 class="font-semibold text-lg mb-4 text-center">Tanulási Hálózat Modell</h4>
+                            <div class="chart-container" style="height: 300px; max-height: 300px;">
+                                <canvas id="connectivismChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="comparison" class="scroll-mt-20">
+                <div class="content-card rounded-xl p-8 md:p-12">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Elméletek Összehasonlítása</h2>
+                    <p class="max-w-3xl mx-auto text-center text-gray-600 mb-8">
+                        Válassza ki a jelölőnégyzetekkel, hogy mely elméleteket szeretné összehasonlítani a legfontosabb dimenziók mentén! A diagram segít vizuálisan megérteni a köztük lévő alapvető különbségeket.
+                    </p>
+                    <div class="flex justify-center flex-wrap gap-4 mb-8">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" class="theory-checkbox" value="0" checked style="accent-color: #C0843E;">
+                            <span class="font-semibold" style="color: #C0843E;">Behaviorizmus</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" class="theory-checkbox" value="1" checked style="accent-color: #6A9C89;">
+                            <span class="font-semibold" style="color: #6A9C89;">Kognitivizmus</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" class="theory-checkbox" value="2" checked style="accent-color: #8A6B94;">
+                            <span class="font-semibold" style="color: #8A6B94;">Konstruktivizmus</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" class="theory-checkbox" value="3" checked style="accent-color: #D97706;">
+                            <span class="font-semibold" style="color: #D97706;">Konnektivizmus</span>
+                        </label>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-white mt-24 border-t border-gray-200">
+        <div class="container mx-auto px-6 py-6 text-center text-gray-500">
+            <p>&copy; 2025 Tanuláselméletek Interaktív Bemutató. Minden jog fenntartva.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.5 
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('active-link');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active-link');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            const startBehaviorButton = document.getElementById('start-behavior-flow');
+            const responseDiv = document.getElementById('response');
+            const reinforcementDiv = document.getElementById('reinforcement');
+            
+            startBehaviorButton.addEventListener('click', () => {
+                responseDiv.classList.remove('opacity-50', 'bg-gray-200', 'text-gray-500');
+                responseDiv.classList.add('opacity-100', 'bg-yellow-100', 'text-yellow-800');
+                reinforcementDiv.classList.remove('opacity-100', 'bg-green-100', 'text-green-800');
+                reinforcementDiv.classList.add('opacity-50', 'bg-gray-200', 'text-gray-500');
+                
+                setTimeout(() => {
+                    reinforcementDiv.classList.remove('opacity-50', 'bg-gray-200', 'text-gray-500');
+                    reinforcementDiv.classList.add('opacity-100', 'bg-green-100', 'text-green-800');
+                }, 800);
+            });
+            
+            const knowledgeBlocks = document.querySelectorAll('.knowledge-block');
+            const knowledgeBase = document.getElementById('knowledge-base');
+            let blockHeight = 0;
+            
+            knowledgeBlocks.forEach(block => {
+                block.addEventListener('click', () => {
+                    const newBlock = block.cloneNode(true);
+                    newBlock.style.height = `${2 + blockHeight}rem`;
+                    newBlock.classList.remove('cursor-pointer', 'hover:bg-purple-300');
+                    newBlock.innerText = block.innerText;
+                    knowledgeBase.appendChild(newBlock);
+                    blockHeight += 0.5;
+                    if (knowledgeBase.children.length > 5) {
+                        knowledgeBase.removeChild(knowledgeBase.firstChild);
+                    }
+                });
+            });
+
+
+            const connectivismCtx = document.getElementById('connectivismChart').getContext('2d');
+            new Chart(connectivismCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Tanuló',
+                        data: [{x: 5, y: 5}],
+                        backgroundColor: 'rgba(217, 119, 6, 1)',
+                        pointRadius: 15,
+                        pointHoverRadius: 20
+                    }, {
+                        label: 'Források',
+                        data: [
+                            {x: 2, y: 8}, {x: 8, y: 7}, {x: 3, y: 2}, 
+                            {x: 7, y: 2}, {x: 1, y: 4}, {x: 9, y: 5}
+                        ],
+                        backgroundColor: 'rgba(251, 191, 36, 0.7)',
+                        pointRadius: 8,
+                        pointHoverRadius: 12
+                    },
+                    {
+                        label: 'Kapcsolatok',
+                        type: 'line',
+                        data: [
+                            {x:5,y:5}, {x:2,y:8}, {x:5,y:5}, {x:8,y:7}, {x:5,y:5}, {x:3,y:2},
+                            {x:5,y:5}, {x:7,y:2}, {x:5,y:5}, {x:1,y:4}, {x:5,y:5}, {x:9,y:5}
+                        ],
+                        borderColor: 'rgba(200, 200, 200, 0.5)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        fill: false,
+                        showLine: true
+                    }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    const labels = ['Tanuló', 'Blog', 'Adatbázis', 'Szakértő', 'Könyv', 'Fórum', 'Online kurzus'];
+                                    return labels[context.dataIndex + (context.datasetIndex * 6)] || "Információforrás";
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { display: false, min: 0, max: 10 },
+                        y: { display: false, min: 0, max: 10 }
+                    }
+                }
+            });
+
+
+            const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+            const comparisonData = {
+                labels: ['Tanárközpontú → Diákközpontú', 'Passzív → Aktív tanuló', 'Eredményközpontú → Folyamatközpontú', 'Individuális → Társas', 'Strukturált → Kaotikus'],
+                datasets: [
+                    {
+                        label: 'Behaviorizmus',
+                        data: [1, 1, 1, 2, 1],
+                        borderColor: '#C0843E',
+                        backgroundColor: 'rgba(192, 132, 62, 0.2)',
+                        pointBackgroundColor: '#C0843E',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#C0843E'
+                    },
+                    {
+                        label: 'Kognitivizmus',
+                        data: [2, 3, 2, 2, 2],
+                        borderColor: '#6A9C89',
+                        backgroundColor: 'rgba(106, 156, 137, 0.2)',
+                        pointBackgroundColor: '#6A9C89',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#6A9C89'
+                    },
+                    {
+                        label: 'Konstruktivizmus',
+                        data: [4, 5, 4, 5, 4],
+                        borderColor: '#8A6B94',
+                        backgroundColor: 'rgba(138, 107, 148, 0.2)',
+                        pointBackgroundColor: '#8A6B94',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#8A6B94'
+                    },
+                    {
+                        label: 'Konnektivizmus',
+                        data: [5, 5, 5, 5, 5],
+                        borderColor: '#D97706',
+                        backgroundColor: 'rgba(217, 119, 6, 0.2)',
+                        pointBackgroundColor: '#D97706',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#D97706'
+                    }
+                ]
+            };
+            
+            const comparisonConfig = {
+                type: 'radar',
+                data: {
+                    labels: comparisonData.labels,
+                    datasets: comparisonData.datasets.filter((_, index) => [0, 1, 2, 3].includes(index))
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    elements: {
+                        line: {
+                            borderWidth: 3
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            pointLabels: {
+                                font: {
+                                    size: 11
+                                }
+                            },
+                             ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                    }
+                }
+            };
+            const comparisonChart = new Chart(comparisonCtx, comparisonConfig);
+
+            const checkboxes = document.querySelectorAll('.theory-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    const selectedIndices = Array.from(checkboxes)
+                        .filter(i => i.checked)
+                        .map(i => parseInt(i.value));
+                    
+                    comparisonChart.data.datasets = comparisonData.datasets.filter((_, index) => selectedIndices.includes(index));
+                    comparisonChart.update();
+                });
+            });
+        });
+
+    </script>
+</body>
+</html>
